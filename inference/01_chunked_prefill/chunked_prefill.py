@@ -9,9 +9,7 @@ from __future__ import annotations
 from collections import deque
 
 import torch
-
 from qwen3_model import PagedKVCache, Qwen3ForCausalLM, ScheduledChunk, SeqState, StepBatch
-
 
 # ---------------------------------------------------------------------------
 # 1. Unified Token-Budget Scheduler (Decode-first + Chunked Prefill)

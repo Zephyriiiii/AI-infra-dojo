@@ -50,23 +50,30 @@ AI-infra-dojo/
 
 ---
 
-## 环境与运行
+## 环境与运行（`uv` 管理）
 
-推荐使用 `molt` conda 环境（PyTorch + Transformers + FlashAttention + Triton + Pytest）：
+本仓库使用 [`uv`](https://docs.astral.sh/uv/) 维护独立的 `.venv` 与 `uv.lock`（Python 3.12 + PyTorch CUDA + Transformers + Pytest + Ruff）：
 
 ```bash
-conda activate molt
 cd ~/AI-infra-dojo
 
-# 1. 运行单个 kata 的快速测试（推荐，几秒跑完）
-pytest inference/01_chunked_prefill -m "not real_model" -v
+# 0. 初始化 / 同步依赖（首次会创建 .venv 并安装依赖）
+uv sync
 
-# 2. 进入 kata 目录按进度逐个模块跑测试
-cd inference/01_chunked_prefill
-pytest -k test_scheduler -v
+# （可选）注册 Jupyter Kernel，方便在 IDE / Jupyter 中直接运行 guide.ipynb
+uv run python -m ipykernel install --user --name ai-infra-dojo --display-name "AI-infra-dojo (.venv)"
+
+# 1. 运行单个 kata 的快速测试（推荐，几秒跑完）
+uv run pytest inference/01_chunked_prefill -m "not real_model" -v
+
+# 2. 按进度逐个模块跑测试
+uv run pytest inference/01_chunked_prefill -k test_scheduler -v
 
 # 3. （可选）使用本地真实 Qwen3 权重做 bf16 端到端对齐
-QWEN3_MODEL_PATH=/path/to/Qwen3-0.6B pytest inference/01_chunked_prefill -m real_model -v
+QWEN3_MODEL_PATH=/path/to/Qwen3-0.6B uv run pytest inference/01_chunked_prefill -m real_model -v
+
+# 4. 代码检查
+uv run ruff check .
 ```
 
 ---

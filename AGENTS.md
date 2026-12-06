@@ -56,7 +56,7 @@
    - `<topic>.py` 中核心函数体只留 `raise NotImplementedError("TODO(k): ...")`。
    - Docstring 只写**接口契约、数学/系统不变量、Shape 约束和边界行为**，禁止在注释或 `guide.ipynb` 中泄露逐行伪代码答案。
 3. **脚手架自检**：
-   - 建完文件后必须运行 `pytest <kata_dir> -m "not real_model" -v`，确保底座与 Oracle 基线测试全部 **PASSED**，且用户练习测试**仅因 `NotImplementedError` 失败**。
+   - 建完文件后必须运行 `uv run pytest <kata_dir> -m "not real_model" -v`（以及 `uv run ruff check <kata_dir>`），确保底座与 Oracle 基线测试全部 **PASSED**，且用户练习测试**仅因 `NotImplementedError` 失败**。
    - 同步更新根目录 `README.md` 的进度清单。
    - 引导或按要求使用 `scaffold: <domain>/<kata>` 提交（默认不主动 `git push`）。
 

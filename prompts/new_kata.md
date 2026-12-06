@@ -14,6 +14,6 @@
   - 基础架构：<例如：真实 Qwen3（RMSNorm / RoPE / GQA / QK-Norm / SwiGLU），兼容 HF `state_dict`>
   - 规模与权重：<例如：默认用缩减层数/宽度的真实 `Qwen3Config` 秒跑单测；预留 `QWEN3_MODEL_PATH` 跑真实小权重 `bf16` 对齐>
 - **参考基准 / 论文（可选）**：<例如：对齐 `transformers` 前向输出 / 参考论文 arXiv:... 或本地参考路径 ...>
-- **运行环境**：`molt` conda 环境（NVIDIA H20 GPU，PyTorch / Transformers / FlashAttention / Triton）
+- **运行环境**：仓库专属 `uv` `.venv`（`uv run pytest`，NVIDIA H20 GPU，PyTorch CUDA / Transformers / Triton）
 - **预计手写代码量**：150~300 行
 ---

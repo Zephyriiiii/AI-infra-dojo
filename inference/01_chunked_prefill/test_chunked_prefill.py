@@ -13,25 +13,24 @@ import os
 import sys
 from pathlib import Path
 
-# Allow running pytest either from repo root (`pytest inference/01_chunked_prefill`)
-# or from inside this kata directory (`cd inference/01_chunked_prefill && pytest`).
-_KATA_DIR = str(Path(__file__).resolve().parent)
-if _KATA_DIR not in sys.path:
-    sys.path.insert(0, _KATA_DIR)
-
 import pytest
 import torch
 from transformers import AutoTokenizer, Qwen3Config
 from transformers import Qwen3ForCausalLM as HFQwen3ForCausalLM
 
-from chunked_prefill import (
+# Allow running pytest either from repo root (`uv run pytest inference/01_chunked_prefill`)
+# or from inside this kata directory (`cd inference/01_chunked_prefill && uv run pytest`).
+_KATA_DIR = str(Path(__file__).resolve().parent)
+if _KATA_DIR not in sys.path:
+    sys.path.insert(0, _KATA_DIR)
+
+from chunked_prefill import (  # noqa: E402
     ChunkedPrefillEngine,
     ChunkedPrefillScheduler,
     chunked_prefill_attention,
     prepare_step_batch,
 )
-from qwen3_model import PagedKVCache, Qwen3ForCausalLM, ScheduledChunk, SeqState
-
+from qwen3_model import PagedKVCache, Qwen3ForCausalLM, ScheduledChunk, SeqState  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Helpers & Fixtures (Real Qwen3 architecture with compact dimensions)

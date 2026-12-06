@@ -1,0 +1,17 @@
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+testpaths = ["inference", "training", "rl", "kernels"]
+markers = [
+    "real_model: end-to-end verification against a real local HF checkpoint (requires env var, e.g. QWEN3_MODEL_PATH)",
+]
+filterwarnings = [
+    "ignore:The pynvml package is deprecated:FutureWarning",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]

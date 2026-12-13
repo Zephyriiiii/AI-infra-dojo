@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import torch
 import torch.nn as nn
-from gqa_reference import Qwen3RMSNorm, RotaryEmbedding, StaticKVCache
+from einops import einsum, rearrange
+from gqa_reference import Qwen3RMSNorm, RotaryEmbedding, StaticKVCache, apply_rope
 from transformers import Qwen3Config
 
 # ---------------------------------------------------------------------------
@@ -29,7 +30,9 @@ def repeat_kv(
         share KV head `h_kv`, matching HuggingFace `repeat_kv` / `repeat_interleave`).
       - Preserve dtype and device.
     """
-    raise NotImplementedError("TODO(1): Implement repeat_kv()")
+    if num_kv_groups == 1:
+        return x
+    return x.repeat_interleave(num_kv_groups, dim=1)
 
 
 # ---------------------------------------------------------------------------
@@ -93,7 +96,28 @@ class CompactKVAttention(nn.Module):
           7. Reshape `[B, num_heads, q_len, head_dim]` -> `[B, q_len, num_heads * head_dim]`
              and project with `self.o_proj`.
         """
-        raise NotImplementedError("TODO(2): Implement CompactKVAttention.forward()")
+        q = rearrange(self.q_proj(hidden_states), "B q_len (H head_dim) -> B q_len H head_dim", head_dim=self.head_dim)
+        k = rearrange(self.k_proj(hidden_states), "B q_len (H head_dim) -> B q_len H head_dim", head_dim=self.head_dim)
+        v = rearrange(self.v_proj(hidden_states), "B q_len (H head_dim) -> B H q_len head_dim", head_dim=self.head_dim)
+
+        q = rearrange(self.q_norm(q), 'B q_len H head_dim -> B H q_len head_dim')
+        k = rearrange(self.k_norm(k), 'B q_len H head_dim -> B H q_len head_dim')
+        (cos, sin) = self.rotary_emb(hidden_states, position_ids)
+        q, k = apply_rope(q,k,cos,sin)
+        if kv_cache is not None:
+            k, v = kv_cache.update(k,v)
+        k = repeat_kv(k, self.num_kv_groups)
+        v = repeat_kv(v, self.num_kv_groups)
+        s = einsum(q, k, 'B H q_len head_dim, B H k_len head_dim -> B H q_len k_len') * self.scaling
+        q_len = q.shape[2]
+        k_len = k.shape[2]
+        past_len = k_len - q_len
+        mask = torch.triu(torch.ones((q_len, k_len), dtype=torch.bool, device=q.device), diagonal=past_len + 1)
+        s = s.masked_fill(mask, float("-inf"))
+        s = torch.softmax(s, dim=-1, dtype=torch.float32).to(q.dtype)
+        out = einsum(s, v, 'B H q_len k_len, B H k_len head_dim -> B H q_len head_dim')
+        out = rearrange(out, 'B H q_len head_dim -> B q_len (H head_dim)')
+        return self.o_proj(out)
 
 
 # ---------------------------------------------------------------------------
@@ -108,4 +132,6 @@ def kv_cache_bytes_per_token(config: Qwen3Config, dtype: torch.dtype = torch.bfl
       - Must account for both K and V (factor of 2), `num_hidden_layers`, `num_key_value_heads`,
         `head_dim`, and `torch.tensor([], dtype=dtype).element_size()`.
     """
-    raise NotImplementedError("TODO(3): Implement kv_cache_bytes_per_token()")
+    head_dim = getattr(config, "head_dim", None) or (config.hidden_size // config.num_attention_heads)
+    elem_bytes = torch.tensor([], dtype=dtype).element_size()
+    return 2 * config.num_hidden_layers * config.num_key_value_heads * head_dim * elem_bytes

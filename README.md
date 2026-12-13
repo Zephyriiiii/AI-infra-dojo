@@ -39,7 +39,7 @@ AI-infra-dojo/
 
 ### 0. Attention（注意力机制专题）
 - **主线 A：单层 KV 压缩**
-  - [ ] `attention/01_compact_kv_gqa` — MHA / MQA / GQA 统一实现与 Decode KV Cache 对比（真实 Qwen3 QK-Norm + RoPE）
+  - [x] `attention/01_compact_kv_gqa` — MHA / MQA / GQA 统一实现与 Decode KV Cache 对比（真实 Qwen3 QK-Norm + RoPE）
   - [ ] `attention/02_mla_weight_absorption` — DeepSeek MLA：低秩压缩 + Decoupled RoPE + 推理侧矩阵吸收
 - **主线 B：窗口、Sink 与跨层 KV 共享**
   - [ ] `attention/03_sliding_window_sink` — Sliding Window + Circular $O(W)$ KV Cache + StreamingLLM Sink vs. Qwen Gated Attention

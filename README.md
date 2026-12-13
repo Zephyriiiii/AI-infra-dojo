@@ -18,6 +18,14 @@ AI-infra-dojo/
 ├── pyproject.toml                # 统一 pytest / ruff 配置
 ├── prompts/
 │   └── new_kata.md               # 开新题模板（只需填顶部【任务输入】）
+├── attention/                    # 注意力机制专题（KV 压缩 / 窗口跨层 / Linear-SSM / 稀疏 / 并行）
+│   ├── 01_compact_kv_gqa/
+│   ├── 02_mla_weight_absorption/
+│   ├── 03_sliding_window_sink/
+│   ├── 04_yoco_decoder_decoder/
+│   ├── 05_mamba2_ssd/
+│   ├── 06_gated_deltanet/
+│   └── 07_kimi_delta_attention/
 ├── inference/                    # 推理侧（对标 vLLM / SGLang）
 │   └── 01_chunked_prefill/
 ├── training/                     # 训练侧（对标 Megatron / FSDP）
@@ -28,6 +36,27 @@ AI-infra-dojo/
 ---
 
 ## 练习进度清单（Roadmap）
+
+### 0. Attention（注意力机制专题）
+- **主线 A：单层 KV 压缩**
+  - [ ] `attention/01_compact_kv_gqa` — MHA / MQA / GQA 统一实现与 Decode KV Cache 对比（真实 Qwen3 QK-Norm + RoPE）
+  - [ ] `attention/02_mla_weight_absorption` — DeepSeek MLA：低秩压缩 + Decoupled RoPE + 推理侧矩阵吸收
+- **主线 B：窗口、Sink 与跨层 KV 共享**
+  - [ ] `attention/03_sliding_window_sink` — Sliding Window + Circular $O(W)$ KV Cache + StreamingLLM Sink vs. Qwen Gated Attention
+  - [ ] `attention/04_yoco_decoder_decoder` — YOCO：Self-Decoder + Cross-Decoder 全局单份 KV + Prefill Early-Exit
+- **主线 C：线性注意力与 SSM（Recurrent ↔ Chunkwise 对偶）**
+  - [ ] `attention/05_mamba2_ssd` — Mamba-2 SSD：状态空间递归 vs. Chunkwise 矩阵对偶
+  - [ ] `attention/06_gated_deltanet` — GDN（Gated DeltaNet）：门控遗忘 + Delta Rule + Chunkwise WY 并行化
+  - [ ] `attention/07_kimi_delta_attention` — KDA（Kimi Delta Attention）：Channel-wise 门控 + DPLR 转移 + Chunkwise WY 并行化
+- **主线 D：前沿硬件友好稀疏注意力（待搭建）**
+  - [ ] `attention/08_nsa_native_sparse` — DeepSeek NSA：压缩 + 精选 + 窗口三分支门控
+  - [ ] `attention/09_dsa_lightning_indexer` — DeepSeek-V3.2 DSA (IndexAttn)：Lightning Indexer + Token-level Top-K
+  - [ ] `attention/10_qsa_microblock_sparse` — QSA（Qwen Sparse Attention）：Micro-Block 聚合打分 + Block Top-K
+  - [ ] `attention/11_msa2_lookahead_sparse` — MSA2（MiniMax Sparse Attention 2）：Softmax Pooling + 宽 MQA + 2-Layer Lookahead
+- **主线 E：系统级并行与量化 Attention（待搭建）**
+  - [ ] `attention/12_flash_decoding_splitkv` — FlashDecoding Split-KV 并行 Decode + LSE 归约
+  - [ ] `attention/13_ring_attention_cp` — 多卡 Context Parallel Ring Attention + ZigZag 负载均衡
+  - [ ] `attention/14_kv_quant_kivi` — 非对称 KV 量化（Key Per-Channel / Value Per-Token）
 
 ### 1. Inference（推理侧）
 - [ ] `inference/01_chunked_prefill` — Unified Packed Batch + Paged KV Cache + Decode-First Chunked Prefill（真实 Qwen3）

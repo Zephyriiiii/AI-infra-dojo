@@ -22,7 +22,7 @@ package = false
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"
-testpaths = ["inference", "training", "rl", "kernels"]
+testpaths = ["attention", "inference", "training", "rl", "kernels"]
 markers = [
     "real_model: end-to-end verification against a real local HF checkpoint (requires env var, e.g. QWEN3_MODEL_PATH)",
 ]

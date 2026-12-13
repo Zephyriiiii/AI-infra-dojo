@@ -9,6 +9,7 @@ dependencies = [
     "transformers>=4.51.0",
     "safetensors>=0.4.0",
     "ipykernel>=6.29.0",
+    "einops>=0.8.2",
 ]
 
 [dependency-groups]
